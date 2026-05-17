@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISE II R&W · Guía de Trucos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #E8396B;
+    --rose-light: #F5638A;
+    --rose-pale: #FDE8EE;
+    --rose-deep: #C0275A;
+    --blush: #FFF0F4;
+    --cream: #FFFAF8;
+    --ink: #1A0A10;
+    --muted: #7A5060;
+    --accent: #FF8FAB;
+    --gold: #F5C842;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose) 55%, #F06292 100%);
+    padding: 60px 24px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1.5' fill='rgba(255,255,255,0.08)'/%3E%3C/svg%3E");
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.3);
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 7vw, 58px);
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .hero h1 span {
+    color: var(--gold);
+  }
+  .hero p {
+    color: rgba(255,255,255,0.85);
+    font-size: 16px;
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto 28px;
+    line-height: 1.6;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    color: #fff;
+    text-align: center;
+  }
+  .stat-n {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold);
+    display: block;
+  }
+  .stat-l {
+    font-size: 11px;
+    opacity: .75;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── NAV PILLS ── */
+  .nav-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255,250,248,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rose-pale);
+    padding: 12px 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-wrap::-webkit-scrollbar { display: none; }
+  .nav-inner {
+    display: flex;
+    gap: 8px;
+    min-width: max-content;
+    justify-content: center;
+  }
+  .nav-pill {
+    background: none;
+    border: 1.5px solid var(--rose-pale);
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .nav-pill:hover, .nav-pill.active {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+  }
+
+  /* ── MAIN ── */
+  .main { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* ── EXAM OVERVIEW STRIP ── */
+  .overview {
+    background: var(--rose-pale);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 40px;
+  }
+  .overview h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--rose-deep);
+    margin-bottom: 16px;
+  }
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media(max-width:480px){ .task-grid { grid-template-columns: 1fr; } }
+  .task-chip {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--rose);
+  }
+  .task-chip strong { font-size: 13px; color: var(--rose-deep); display: block; margin-bottom: 2px; }
+  .task-chip span { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .section.visible { opacity: 1; transform: translateY(0); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .section-num {
+    background: var(--rose);
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 900;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 22px; line-height: 1.2; }
+  .section-title small {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  /* ── QUESTION TYPE BLOCK ── */
+  .qblock {
+    background: #fff;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--rose-pale);
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(200,60,100,0.06);
+  }
+  .qblock-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .qblock-header:hover { background: var(--blush); }
+  .qtag {
+    background: var(--rose-pale);
+    color: var(--rose-deep);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .qblock-title {
+    font-weight: 600;
+    font-size: 15px;
+    flex: 1;
+  }
+  .qblock-qs {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .chevron {
+    width: 20px;
+    height: 20px;
+    color: var(--rose);
+    transition: transform .3s;
+    flex-shrink: 0;
+  }
+  .qblock.open .chevron { transform: rotate(180deg); }
+
+  .qblock-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--rose-pale);
+  }
+  .qblock.open .qblock-body { display: block; }
+
+  /* trick cards */
+  .trick {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--rose-pale);
+  }
+  .trick:last-child { border-bottom: none; }
+  .trick-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    width: 32px;
+    text-align: center;
+    padding-top: 1px;
+  }
+  .trick-text { font-size: 14px; line-height: 1.6; color: #3A1520; }
+  .trick-text strong { color: var(--rose-deep); }
+
+  /* warning / tip boxes */
+  .warn-box, .tip-box {
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .warn-box { background: #FFF3CD; border-left: 4px solid #F5C842; }
+  .tip-box { background: var(--rose-pale); border-left: 4px solid var(--rose); }
+
+  /* ── TIMING BAR ── */
+  .timing-section {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 48px;
+  }
+  .timing-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+  .timing-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .timing-label { font-size: 13px; min-width: 100px; opacity: .8; }
+  .timing-bar-wrap { flex: 1; background: rgba(255,255,255,0.1); border-radius: 8px; height: 28px; overflow: hidden; }
+  .timing-bar {
+    height: 100%;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    animation: grow 1s ease forwards;
+    transform-origin: left;
+  }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .t1 { background: var(--accent); width: 33%; }
+  .t2 { background: var(--accent); width: 33%; }
+  .t3 { background: var(--gold); width: 67%; }
+  .t4 { background: var(--gold); width: 67%; }
+  .timing-min { font-size: 13px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+
+  /* ── CTA ── */
+  .cta-block {
+    background: linear-gradient(135deg, var(--rose-deep), var(--rose-light));
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+    color: #fff;
+  }
+  .cta-block h3 { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 10px; }
+  .cta-block p { font-size: 15px; opacity: .88; line-height: 1.6; margin-bottom: 24px; }
+  .cta-btn {
+    display: inline-block;
+    background: #fff;
+    color: var(--rose-deep);
+    font-weight: 700;
+    font-size: 15px;
+    padding: 14px 32px;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--rose-pale);
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">ISE II · B2 · Trinity College London</div>
+  <h1>Reading & Writing<br><span>sin sorpresas</span></h1>
+  <p>Trucos específicos para cada tipo de pregunta. Menos tiempo estudiando, más puntos en el examen.</p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-n">4</span><span class="stat-l">tareas</span></div>
+    <div class="stat"><span class="stat-n">2h</span><span class="stat-l">examen</span></div>
+    <div class="stat"><span class="stat-n">30</span><span class="stat-l">preguntas</span></div>
+    <div class="stat"><span class="stat-n">150–180</span><span class="stat-l">palabras x 2</span></div>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="nav-wrap">
+  <div class="nav-inner">
+    <button class="nav-pill active" onclick="scrollTo('overview')">El examen</button>
+    <button class="nav-pill" onclick="scrollTo('task1')">Task 1 · Lectura</button>
+    <button class="nav-pill" onclick="scrollTo('task2')">Task 2 · Multi-texto</button>
+    <button class="nav-pill" onclick="scrollTo('task3')">Task 3 · Write</button>
+    <button class="nav-pill" onclick="scrollTo('task4')">Task 4 · Write</button>
+    <button class="nav-pill" onclick="scrollTo('timing')">⏱ Timing</button>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- OVERVIEW -->
+  <div id="overview" class="section">
+    <div class="overview">
+      <h2>¿Qué te vas a encontrar?</h2>
+      <div class="task-grid">
+        <div class="task-chip">
+          <strong>Task 1 — Long Reading</strong>
+          <span>1 texto largo (~500 palabras) · 15 preguntas · 20 min</span>
+        </div>
+        <div class="task-chip">
+          <strong>Task 2 — Multi-text Reading</strong>
+          <span>4 textos cortos (~500 palabras total) · 15 preguntas · 20 min</span>
+        </div>
+        <div class="task-chip">
+          <strong>Task 3 — Reading into Writing</strong>
+          <span>Redacción basada en los textos del Task 2 · 150–180 palabras · 40 min</span>
+        </div>
+        <div class="task-chip">
+          <strong>Task 4 — Extended Writing</strong>
+          <span>Redacción libre sobre un tema dado · 150–180 palabras · 40 min</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK 1 -->
+  <div id="task1" class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">
+        <small>Task 1</small>
+        Long Reading
+      </div>
+    </div>
+
+    <!-- Q 1-5 Title Matching -->
+    <div class="qblock open">
+      <div class="qblock-header" onclick="toggleBlock(this)">
+        <span class="qtag">Q 1–5</span>
+        <span class="qblock-title">Title Matching — ¿Cuál es el título de cada párrafo?</span>
+        <span class="qblock-qs">6 opciones · 1 de más</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="qblock-body">
+        <div class="trick">
+          <span class="trick-icon">🎯</span>
+          <span class="trick-text"><strong>Lee el primer y último párrafo enteros</strong> — el primero presenta el tema general, el último lo cierra. Son los más fáciles y te anclan el texto.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">⚡</span>
+          <span class="trick-text"><strong>Para cada párrafo intermedio, busca solo la idea principal</strong> — no leas todo. La primera y última frase del párrafo casi siempre contienen la clave.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🚫</span>
+          <span class="trick-text"><strong>Cuidado con los títulos que mencionan palabras del texto</strong> pero con significado diferente (distractores clásicos). Compara el significado global, no las palabras.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">✏️</span>
+          <span class="trick-text"><strong>Usa eliminación</strong>: hay un título de sobra. Si dudas entre dos, asigna el más obvio primero y el que quede irá al otro párrafo.</span>
+        </div>
+        <div class="tip-box">💡 <strong>Orden de trabajo:</strong> lee todos los títulos → lee párrafo 1 → asigna → sigue. No vuelvas atrás hasta terminar.</div>
+      </div>
+    </div>
+
+    <!-- Q 6-10 True Statements -->
+    <div class="qblock">
+      <div class="qblock-header" onclick="toggleBlock(this)">
+        <span class="qtag">Q 6–10</span>
+        <span class="qblock-title">True Statements — 5 verdaderas de 8</span>
+        <span class="qblock-qs">5V + 3F</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="qblock-body">
+        <div class="trick">
+          <span class="trick-icon">🔍</span>
+          <span class="trick-text"><strong>Lee cada afirmación y busca su equivalente en el texto</strong> — normalmente la información está parafrasead (misma idea, otras palabras). No busques la frase exacta.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">⚖️</span>
+          <span class="trick-text"><strong>Las falsas suelen ser "demasiado extremas"</strong> (always, never, all) o mezclan información de dos párrafos distintos creando algo que no dice el texto.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">📍</span>
+          <span class="trick-text"><strong>Subraya en el texto</strong> la parte que justifica cada afirmación verdadera. Si no encuentras el fragmento que lo justifica, es sospechosa.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🎲</span>
+          <span class="trick-text"><strong>Recuerda que siempre son exactamente 5 verdaderas.</strong> Si llevas 5 marcadas con seguridad, las otras 3 son falsas automáticamente.</span>
+        </div>
+        <div class="warn-box">⚠️ <strong>Trampa frecuente:</strong> una afirmación puede ser verdadera en la vida real pero falsa <em>según el texto</em>. Solo cuenta lo que dice el autor.</div>
+      </div>
+    </div>
+
+    <!-- Q 11-15 Completing Sentences -->
+    <div class="qblock">
+      <div class="qblock-header" onclick="toggleBlock(this)">
+        <span class="qtag">Q 11–15</span>
+        <span class="qblock-title">Completing Sentences — rellena con palabras del texto</span>
+        <span class="qblock-qs">máx. 3 palabras</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="qblock-body">
+        <div class="trick">
+          <span class="trick-icon">📋</span>
+          <span class="trick-text"><strong>Las palabras deben ser exactamente del texto</strong> — no parafrasees, no cambies ni añadas nada. Cópialo tal cual aparece.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🧩</span>
+          <span class="trick-text"><strong>Lee la frase completa que tienes que rellenar</strong> antes de buscar en el texto. La estructura gramatical te dice qué tipo de palabra necesitas (sustantivo, adjetivo, frase...).</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🗺️</span>
+          <span class="trick-text"><strong>Estas preguntas suelen ir en orden cronológico</strong> respecto al texto. La respuesta de la Q11 estará antes en el texto que la de la Q15.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🔢</span>
+          <span class="trick-text"><strong>Máximo 3 palabras.</strong> Si necesitas 4, algo está mal. Vuelve a buscar.</span>
+        </div>
+        <div class="tip-box">💡 Cuando hayas escrito la respuesta, lee la frase completa en voz baja para comprobar que tiene sentido gramaticalmente.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK 2 -->
+  <div id="task2" class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">
+        <small>Task 2</small>
+        Multi-text Reading
+      </div>
+    </div>
+
+    <!-- Q 16-20 Multiple Matching -->
+    <div class="qblock open">
+      <div class="qblock-header" onclick="toggleBlock(this)">
+        <span class="qtag">Q 16–20</span>
+        <span class="qblock-title">Multiple Matching — ¿a qué texto pertenece cada idea?</span>
+        <span class="qblock-qs">A / B / C / D</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="qblock-body">
+        <div class="trick">
+          <span class="trick-icon">📖</span>
+          <span class="trick-text"><strong>Lee las 5 preguntas primero</strong>, luego haz un skimming rápido de cada texto para captar su tema principal. Así entras en los textos con un objetivo claro.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🏷️</span>
+          <span class="trick-text"><strong>Etiqueta mentalmente cada texto</strong> con una palabra clave: "Texto A = ejemplos", "Texto B = estadísticas", etc. Te ayuda a localizar rápido.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🔁</span>
+          <span class="trick-text"><strong>El mismo texto puede ser respuesta para dos preguntas</strong> como máximo. Si marcas el mismo letra 3 veces, revisa.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">📊</span>
+          <span class="trick-text"><strong>Uno de los textos es siempre un infográfico.</strong> Las preguntas sobre él suelen ser de datos concretos (números, porcentajes, años). Ve directo a las cifras.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q 21-25 True Statements -->
+    <div class="qblock">
+      <div class="qblock-header" onclick="toggleBlock(this)">
+        <span class="qtag">Q 21–25</span>
+        <span class="qblock-title">True Statements — igual que Task 1 pero con 4 textos</span>
+        <span class="qblock-qs">5V + 3F</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="qblock-body">
+        <div class="trick">
+          <span class="trick-icon">🔍</span>
+          <span class="trick-text">Aplica los mismos trucos que en Q6–10, pero ahora la información puede estar en cualquiera de los 4 textos. <strong>Anota junto a cada afirmación en qué texto encontraste la justificación</strong> (A, B, C o D).</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">⚡</span>
+          <span class="trick-text"><strong>Las afirmaciones falsas aquí a menudo mezclan información de dos textos distintos.</strong> Una frase puede ser cierta para el texto A pero el examen la aplica al contexto del texto C.</span>
+        </div>
+        <div class="warn-box">⚠️ <strong>Siempre son 5 verdaderas.</strong> Ni más, ni menos. Si llevas 6, vuelve a revisar.</div>
+      </div>
+    </div>
+
+    <!-- Q 26-30 Completing Notes -->
+    <div class="qblock">
+      <div class="qblock-header" onclick="toggleBlock(this)">
+        <span class="qtag">Q 26–30</span>
+        <span class="qblock-title">Completing Notes — rellena el resumen de todos los textos</span>
+        <span class="qblock-qs">máx. 3 palabras</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="qblock-body">
+        <div class="trick">
+          <span class="trick-icon">🗺️</span>
+          <span class="trick-text"><strong>Las notas tienen una estructura con categorías y subcategorías.</strong> Primero localiza a qué sección pertenece cada hueco — eso te dice en qué texto buscar.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">📋</span>
+          <span class="trick-text"><strong>Las respuestas pueden venir de cualquiera de los 4 textos</strong> incluido el infográfico. No te limites a los textos escritos.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">📝</span>
+          <span class="trick-text">Igual que en Q11–15: <strong>copia literalmente del texto</strong>, máximo 3 palabras, comprueba que encaja gramaticalmente en la frase.</span>
+        </div>
+        <div class="tip-box">💡 Estas notas son un resumen de los 4 textos que te va a ser muy útil para escribir el Task 3. Léelas bien antes de pasar a escribir.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK 3 -->
+  <div id="task3" class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">
+        <small>Task 3</small>
+        Reading into Writing
+      </div>
+    </div>
+
+    <div class="qblock open">
+      <div class="qblock-header" onclick="toggleBlock(this)">
+        <span class="qtag">150–180 palabras</span>
+        <span class="qblock-title">Redacción basada en los textos del Task 2</span>
+        <span class="qblock-qs">40 min</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="qblock-body">
+        <div class="trick">
+          <span class="trick-icon">📌</span>
+          <span class="trick-text"><strong>Usa información de más de un texto</strong> — los correctores penalizan si solo usas uno. Lo ideal: información de al menos 3 de los 4 textos.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🔄</span>
+          <span class="trick-text"><strong>No copies frases del texto.</strong> Parafrasea: cambia la estructura y el vocabulario manteniendo la idea. El corrector identifica el copy-paste y baja nota.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">📝</span>
+          <span class="trick-text"><strong>Lee el género pedido con mucho cuidado</strong> (essay, article, email, report…). El formato importa. Un email informal necesita saludos y despedidas; un report necesita títulos.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">⏱️</span>
+          <span class="trick-text"><strong>Gasta 5 minutos planificando</strong> qué ideas vas a incluir y en qué orden. Hay espacio de borrador en el examen: úsalo.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🔢</span>
+          <span class="trick-text"><strong>Cuenta las palabras.</strong> Menos de 150 = penalización. Más de 180 = riesgo de errores acumulados. El rango exacto importa.</span>
+        </div>
+        <div class="warn-box">⚠️ <strong>Error más frecuente:</strong> escribir solo sobre el tema en general (como en el Task 4) sin basarse en la información específica de los textos. Tienes que conectar lo que escribes con lo que leíste.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK 4 -->
+  <div id="task4" class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">
+        <small>Task 4</small>
+        Extended Writing
+      </div>
+    </div>
+
+    <div class="qblock open">
+      <div class="qblock-header" onclick="toggleBlock(this)">
+        <span class="qtag">150–180 palabras</span>
+        <span class="qblock-title">Redacción libre sobre un tema dado</span>
+        <span class="qblock-qs">40 min</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="qblock-body">
+        <div class="trick">
+          <span class="trick-icon">📌</span>
+          <span class="trick-text"><strong>Responde exactamente lo que pide el prompt.</strong> Si pide "ventajas y desventajas", necesitas los dos lados. Si pide "una persona que admiras", sé específico con quién y por qué.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🏗️</span>
+          <span class="trick-text"><strong>Estructura mínima que funciona siempre:</strong> introducción (1 párrafo) → desarrollo (2 párrafos, una idea cada uno) → conclusión (1 párrafo). 4 párrafos claros = buena organización garantizada.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">🔗</span>
+          <span class="trick-text"><strong>Usa conectores variados</strong>: Furthermore, However, As a result, In contrast, Although, Despite this… Demuestran nivel B2 y mejoran la coherencia.</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">✨</span>
+          <span class="trick-text"><strong>Una frase sofisticada vale más que diez frases simples.</strong> Intenta usar al menos una estructura compleja: condición (If… were to…), relativa (who/which/that), o pasiva (is known to / has been shown that).</span>
+        </div>
+        <div class="trick">
+          <span class="trick-icon">⏱️</span>
+          <span class="trick-text"><strong>Guarda 3–4 minutos al final</strong> para releer. Revisa: puntuación, mayúsculas, tercera persona (he/she → does, not do), y que el recuento esté en rango.</span>
+        </div>
+        <div class="tip-box">💡 <strong>Géneros posibles:</strong> essay descriptivo · discursivo · argumentativo · artículo de revista · email formal o informal · review · report. Practica al menos 3 géneros antes del examen.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMING -->
+  <div id="timing" class="section timing-section">
+    <h3>⏱ Plan de tiempo (2 horas)</h3>
+    <div class="timing-row">
+      <span class="timing-label">Task 1</span>
+      <div class="timing-bar-wrap"><div class="timing-bar t1">Lectura larga</div></div>
+      <span class="timing-min">20 min</span>
+    </div>
+    <div class="timing-row">
+      <span class="timing-label">Task 2</span>
+      <div class="timing-bar-wrap"><div class="timing-bar t2">Multi-texto</div></div>
+      <span class="timing-min">20 min</span>
+    </div>
+    <div class="timing-row">
+      <span class="timing-label">Task 3</span>
+      <div class="timing-bar-wrap"><div class="timing-bar t3">Reading → Writing</div></div>
+      <span class="timing-min">40 min</span>
+    </div>
+    <div class="timing-row">
+      <span class="timing-label">Task 4</span>
+      <div class="timing-bar-wrap"><div class="timing-bar t4">Extended Writing</div></div>
+      <span class="timing-min">40 min</span>
+    </div>
+    <p style="font-size:13px;opacity:.6;margin-top:16px;text-align:center">Sigue este orden. No te saltes ninguna tarea ni vuelvas atrás hasta terminar la siguiente.</p>
+  </div>
+
+  <!-- CTA -->
+  <div class="section">
+    <div class="cta-block">
+      <h3>¿Y el Speaking & Listening?</h3>
+      <p>El Reading & Writing es solo la mitad del ISE II.<br>Para el Speaking — Topic Task, Collaborative Task, Listening — necesitas práctica en tiempo real con feedback inmediato.</p>
+      <a href="#" class="cta-btn">Escríbeme para preparar el Speaking →</a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Recurso gratuito · ISE II B2 · Trinity College London &nbsp;·&nbsp; Preparación con una profesora certificada
+</footer>
+
+<script>
+  function toggleBlock(header) {
+    const block = header.closest('.qblock');
+    block.classList.toggle('open');
+  }
+
+  function scrollTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  // Intersection observer for reveal animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
